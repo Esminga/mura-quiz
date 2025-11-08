@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interattivo sulla Pedagogia Speciale</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #007bff;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        .chapter-title {
+            color: #28a745;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .section-title {
+            color: #6c757d;
+            font-size: 1.1em;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .question-box {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+
+        .question-box p {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .options label {
+            display: block;
+            background-color: #fff;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .options label:hover {
+            background-color: #f8f9fa;
+            border-color: #007bff;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .options input[type="radio"]:checked + span {
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid #28a745;
+            border-radius: 8px;
+            background-color: #d4edda;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: none; /* Inizialmente nascosto */
+        }
+
+        .correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+
+        .incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            padding: 5px;
+            border-radius: 4px;
+            font-weight: normal;
+        }
+
+        .feedback.correct {
+            color: #155724;
+            background-color: #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            color: #721c24;
+            background-color: #f5c6cb;
+        }
+
+        .retry-btn {
+            padding: 10px 20px;
+            background-color: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .retry-btn:hover {
+            background-color: #e0a800;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>🧠 Quiz Interattivo - Pedagogia Speciale</h1>
+        <form id="quizForm">
+            </form>
+        <button class="submit-btn" onclick="submitQuiz()">Invia Risposte</button>
+        <div id="results" class="results"></div>
+    </div>
+
+    <script>
+        // Struttura delle domande, risposte e capitoli
+        const quizData = [
+            {
+                qNum: 1, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "1. La storia della disabilità tra opportunità epistemiche",
+                question: "Secondo l'autore, quale ruolo assume lo studio della storia della disabilità nel presente?",
+                options: [
+                    "Limitare la consapevolezza attuali riguardo al riconoscimento della diversità umana.",
+                    "Interpretare, comprendere e superare l'indifferenza, le difficoltà e le contraddizioni che qualificano le condizioni esistenziali delle persone con disabilità.",
+                    "Concentrarsi unicamente sulla ricostruzione dei dati storici senza interpretazione.",
+                    "Dimostrare che le differenze individuali (genetiche, di etnia, ecc.) limitano il valore della persona."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd'] // Mappa per riferimento, non usata per la visualizzazione
+            },
+            {
+                qNum: 2, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "1. La storia della disabilità tra opportunità epistemiche",
+                question: "Qual è una delle difficoltà metodologiche nella ricostruzione storica della disabilità?",
+                options: [
+                    "La storia della disabilità si presenta come una storia unitaria e non frammentata.",
+                    "È sempre ricca di tracce di testimonianza diretta lasciate dai protagonisti.",
+                    "Spesso è nutrita più di interferenze e della mediazione di fonti indirette, piuttosto che di 'tracce' dirette.",
+                    "Le parole utilizzate per indicare gli 'handicappati' sono sempre state univoche."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 3, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "1. La storia della disabilità tra opportunità epistemiche",
+                question: "Qual è la funzione principale attribuita alla Pedagogia Speciale?",
+                options: [
+                    "Una disciplina esclusivamente teorica, deputata alla conservazione dei dati storici.",
+                    "Una disciplina teorico-pratica finalizzata a ridurre o azzerare la disabilità e promuovere forme sempre più umane e umanizzanti di relazione ed emancipazione.",
+                    "Un campo di studi che si concentra solo sulle difficoltà delle ricostruzioni storiche.",
+                    "Un'espressione storicamente connotata delle contrazioni a cui l'umanità continuamente cede."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 4, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "2. Disabilità: frammenti e “tracce”",
+                question: "A quale figura viene fatta coincidere la nascita della disciplina oggi definita Pedagogia Speciale in Italia?",
+                options: [
+                    "Philippe Pinel.",
+                    "Edouard Séguin.",
+                    "Jean Marc Gaspard Itard.",
+                    "Canevaro."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 5, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "2. Disabilità: frammenti e “tracce”",
+                question: "Nella cultura greca antica, quale destino era riservato ai bambini nati deformi, considerati segno della collera degli Dei?",
+                options: [
+                    "Venivano integrati immediatamente nella comunità.",
+                    "Erano esposti, con esiti quasi sempre letali.",
+                    "Erano affidati a medici specializzati per la cura.",
+                    "Gli era interdetto il culto, ma erano accolti nell'ordine comunitario."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 6, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "2. Disabilità: frammenti e “tracce”",
+                question: "Qual è stata la principale influenza del Cristianesimo sulle persone disabili, come testimoniato dalla figura di Gesù?",
+                options: [
+                    "Si mantenne l'idea che l'infermità fosse collegata al peccato sessuale.",
+                    "Venne ristabilita l'uguaglianza ontologica tra tutti gli esseri umani, poiché l'uomo è figlio di Dio.",
+                    "Continuò la pratica dell'infanticidio come pratica legittima.",
+                    "Si uniformarono tutte le condizioni umane sotto l'unico segno dell'incompletezza."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 7, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "3. I primi segni d’interesse",
+                question: "Chi è ricordato per la prima storia documentata di educazione dei bambini sordomuti (nel XVI secolo)?",
+                options: [
+                    "Quinto Pedio.",
+                    "Charles de L'Epée.",
+                    "Louis Braille.",
+                    "Pedro Ponce de Leon."
+                ],
+                correctAnswerIndex: 3, // 'd'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 8, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "3. I primi segni d’interesse",
+                question: "Quale figura attivò a Parigi nel 1771 il primo istituto per l'educazione dei ragazzi sordomuti attraverso un metodo mimico gestuale?",
+                options: [
+                    "Samuel Heinicke.",
+                    "Innocenzo III.",
+                    "Charles de L'Epée.",
+                    "Lana Terzi."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 9, chapter: "Capitolo 1: Cenni storici sulla disabilità: difficoltà ed evoluzione della comunità umana", section: "3. I primi segni d’interesse",
+                question: "Solo a partire da quale anno i non vedenti e i sordi in Italia hanno potuto assolvere all'obbligo scolastico nella scuola pubblica statale (a seguito del R.D. n. 3126)?",
+                options: [
+                    "1784.",
+                    "1861.",
+                    "1923.",
+                    "1938."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 10, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "1. Interesse scientifico e disprezzo per la “diversità” nella Francia di fine Settecento",
+                question: "Quale società fu fondata da Jauffret nel 1799 con lo scopo primario di svolgere indagini psico-socio-antropologiche, includendo lo studio dell'uomo allo “stato di natura”?",
+                options: [
+                    "La Sociéte Médico-Psychologique.",
+                    "La Sociéte des Observateurs de l'homme.",
+                    "La Società di freniatria.",
+                    "L'Hopital General."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 11, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "1. Interesse scientifico e disprezzo per la “diversità” nella Francia di fine Settecento",
+                question: "Nonostante il fermento scientifico, perché gran parte degli illuministi nutriva disprezzo per la diversità?",
+                options: [
+                    "Temevano solo le malattie fisiche.",
+                    "Consideravano la diversità come un elemento di coesione sociale.",
+                    "Paventano l'istruzione popolare estesa a tutti come un pericolo reale, capace di sollecitare ambizioni di promozione sociale.",
+                    "Non avevano ancora sviluppato strumenti concettuali per lo studio dell'uomo."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 12, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "1. Interesse scientifico e disprezzo per la “diversità” nella Francia di fine Settecento",
+                question: "Dove venivano internati malati, poveri, delinquenti, folli e disabili fino all'ultimo decennio del ‘700, prima delle classificazioni di Pinel?",
+                options: [
+                    "Solo nelle prigioni.",
+                    "Negli asyles di Bicetre e della Salpetriere (parte dell’Hopital General).",
+                    "Solo presso l'Istituto dei Sordomuti.",
+                    "Nella Sociéte des Observateurs de l'homme."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 13, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "2. Il “selvaggio dell’Aveyron”: la diversità assume “identità”",
+                question: "Chi fu l'attore principale della rottura epistemologica che portò alla nascita della pedagogia speciale in Francia, occupandosi dell'educazione del ragazzo Victor?",
+                options: [
+                    "Philippe Pinel.",
+                    "Sicard.",
+                    "Jean Marc Itard.",
+                    "Zavalloni."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 14, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "2. Il “selvaggio dell’Aveyron”: la diversità assume “identità”",
+                question: "Quale fu la diagnosi categorica emessa da Pinel sul 'selvaggio dell'Aveyron'?",
+                options: [
+                    "Condotte antisociali.",
+                    "Segnali di grave ritardo di tutte le funzioni mentali e sensoriali.",
+                    "Stato di idiozia.",
+                    "Homo ferus classificato da Linné."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 15, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "2. Il “selvaggio dell’Aveyron”: la diversità assume “identità”",
+                question: "Quale relazione fondamentale tra problemi Itard scoprì nella possibilità di recupero dell’handicappato?",
+                options: [
+                    "La relazione tra problema scientifico e problema sociale.",
+                    "La relazione tra problema finanziario e problema strutturale.",
+                    "L'intima relazione tra problema terapeutico e problema educativo.",
+                    "La relazione tra la teoria sensistica di Condillac e l'idiozia."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 16, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "3. Intervento e metodo: brevi cenni",
+                question: "Qual era uno dei cinque obiettivi che Itard si prefissò per il suo intervento educativo con Victor?",
+                options: [
+                    "Condurlo all'uso della parola, determinando l’esercizio dell’imitazione.",
+                    "Stabilire la supremazia della medicina sull'educazione.",
+                    "Accusare Victor nei momenti di scoraggiamento.",
+                    "Dimostrare l'infondatezza dell'educazione per tutti gli esseri umani."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 17, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "3. Intervento e metodo: brevi cenni",
+                question: "Nella relazione con Victor, quale figura è riconosciuta per aver mediato la relazione spesso ricca di tensioni con Itard e aver favorito gli apprendimenti in situazioni informali e con dolcezza?",
+                options: [
+                    "Pinel.",
+                    "Sicard.",
+                    "Madame Guerin.",
+                    "Crispiani."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 18, chapter: "Capitolo 2: Dagli interessi intellettualistici sull’uomo alla relazione educativa: Jean Marc Itard", section: "3. Intervento e metodo: brevi cenni",
+                question: "Nonostante Itard non sia riuscito a insegnare a Victor l'uso del linguaggio verbale, quale idea innovativa è emersa chiaramente dalla sua esperienza?",
+                options: [
+                    "L'importanza di una relazione fredda e distaccata.",
+                    "Che l'educazione riguardi tutti gli esseri umani, nessuno escluso.",
+                    "L'inutilità del Progetto di Vita.",
+                    "Che la disabilità non può acquisire identità."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 19, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "1. Disabilità intellettiva: dalle prime definizioni all’intervento educativo",
+                question: "Quale allievo di Pinel propose, nel 1818, la creazione di istituti specializzati nelle 26 divisioni giudiziarie francesi, riconoscendo i limiti dell'azione medica nell'idiotie?",
+                options: [
+                    "J. M. Itard.",
+                    "Edouard Séguin.",
+                    "J.E. Dominique Esquirol.",
+                    "Guersant."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 20, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "1. Disabilità intellettiva: dalle prime definizioni all’intervento educativo",
+                question: "Chi fu l'educatore e studioso, giovanissimo, che accettò l'incarico di occuparsi di un ragazzo idiota dopo il rifiuto di Itard, dedicandosi poi per 50 anni al trattamento dell'idiozia?",
+                options: [
+                    "Pinel.",
+                    "Edouard Séguin.",
+                    "Dufour.",
+                    "Napoleone III."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 21, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "1. Disabilità intellettiva: dalle prime definizioni all’intervento educativo",
+                question: "Quale obiettivo fondamentale evidenziò Séguin nella sua riflessione organica, per la prima volta in un contesto culturale non ancora pronto, riguardo all'educazione completa degli idioti?",
+                options: [
+                    "La loro guarigione clinica, essendo l'idiozia una malattia.",
+                    "L'integrazione culturale, sociale e persino lavorativa.",
+                    "Solo un recupero molto limitato delle funzioni.",
+                    "L'isolamento negli asyles del governo."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 22, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "2. La riflessione sulla natura dell’idiotie e sull’educazione dell’idiota.",
+                question: "Quale critica mosse Séguin ai medici del suo tempo (Pinel, Esquirol) riguardo all'idiozia?",
+                options: [
+                    "Avevano ecceduto nella cura.",
+                    "Avevano definito e analizzato l'idiozia in modo troppo dettagliato.",
+                    "Non avevano curato, definito né analizzato l'idiozia, perpetuando l'indifferenza e l'abbandono.",
+                    "Si erano basati esclusivamente sulla concezione sensista di Condillac."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 23, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "2. La riflessione sulla natura dell’idiotie e sull’educazione dell’idiota.",
+                question: "Quale termine Séguin ricongiunge al suo significato etimologico (privato, solitario, separato), denunciando la condizione sociale e culturale di abbandono?",
+                options: [
+                    "Folle.",
+                    "Idiotie.",
+                    "Frenastenia.",
+                    "Deficienza."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 24, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "2. La riflessione sulla natura dell’idiotie e sull’educazione dell’idiota.",
+                question: "Secondo Séguin, quale caratteristica fondamentale doveva avere l'intervento educativo per affrontare l'idiozia?",
+                options: [
+                    "Essere concentrato sulle facoltà intellettuali.",
+                    "Essere il più precoce possibile, avere avvio in famiglia e rivolgersi alla totalità della persona.",
+                    "Iniziare solo dopo l'età scolare.",
+                    "Basarsi solo sui principi della fisiologia e dell'igiene."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 25, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "3. Il metodo fisiologico e l’integralità della persona",
+                question: "Quali sono i tre aspetti dell'essere umano (sentimento, spirito, moralità) su cui Séguin mobilita il suo metodo fisiologico (Formula Spéciale)?",
+                options: [
+                    "La fissazione, il riconoscimento, l'evocazione.",
+                    "L'attività (l'activité), l'intelligenza (l'intelligence), la volontà (la volonté).",
+                    "L'igiene, la filosofia, la religione.",
+                    "La memoria, la lettura, la scrittura."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 26, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "3. Il metodo fisiologico e l’integralità della persona",
+                question: "Qual è il principale strumento didattico che Séguin individua come atto a modificare le abitudini del soggetto e che privilegia prima di ogni altro aspetto?",
+                options: [
+                    "La lettura di testi complessi.",
+                    "Lo sviluppo delle abilità di pensiero astratto.",
+                    "L'educazione del sistema muscolare e nervoso attraverso la ginnastica e l'imitazione.",
+                    "Le operazioni induttive e deduttive sulle idee."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 27, chapter: "Capitolo 3: Scienza e metodo nell’educazione delle persone con disabilità intellettiva: Edouard Séguin", section: "3. Il metodo fisiologico e l’integralità della persona",
+                question: "Quale qualità del maestro Séguin riteneva fondamentale, definendola una qualità morale sovraordinata, da esibire fin dal primo incontro con l'allievo?",
+                options: [
+                    "La genialità.",
+                    "La calma.",
+                    "La severità assoluta.",
+                    "L'indifferenza."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 28, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "1. Dalla Francia all’Italia: i pionieri e le iniziative",
+                question: "Quale movimento culturale del XIX secolo, legato all'opera di pionieri come Itard, Séguin, Pereira e Braille, favorì una maggiore attenzione alle difficoltà sensoriali e psichiche in Europa?",
+                options: [
+                    "Il Positivismo.",
+                    "L'Antropologia di Lombroso.",
+                    "Il Filantropismo educativo.",
+                    "Il Sensismo."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 29, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "1. Dalla Francia all’Italia: i pionieri e le iniziative",
+                question: "Quale termine fu utilizzato da Andrea Verga nel 1877 per definire gli idioti, per distinguerli dalla malattia mentale, indicando una debolezza delle funzioni cerebrali?",
+                options: [
+                    "Imbecilli.",
+                    "Frenastenici.",
+                    "Corrigendi.",
+                    "Deficienti."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 30, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "1. Dalla Francia all’Italia: i pionieri e le iniziative",
+                question: "Quale evento del 1900, legato a Giuseppe Ferruccio Montesano, testimonia l'ibridazione delle prassi medico-psico-pedagogiche in Italia?",
+                options: [
+                    "La costituzione della Società di freniatria.",
+                    "L'apertura del Paedagogium Italianum.",
+                    "L'istituzione della prima Scuola Magistrale Ortofrenica.",
+                    "La pubblicazione della rivista L'Ortofrenia."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 31, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "2. Sante de Sanctis e l’Educazione dei deficienti",
+                question: "Quale disciplina tentò di fondare Sante De Sanctis con la pubblicazione del volume Educazione dei deficienti (1915)?",
+                options: [
+                    "La Psicologia Fisiologica.",
+                    "La Neuropsichiatria Infantile.",
+                    "La Psicopedagogia degli anormali.",
+                    "L'Antropologia."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 32, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "2. Sante de Sanctis e l’Educazione dei deficienti",
+                question: "Quali sono i tre grandi gruppi in cui Sante De Sanctis distinse i deficienti o frenastenici, classificandoli principalmente sulla base del tipo mentale?",
+                options: [
+                    "Idioti, imbecilli, infantili.",
+                    "Cerebropatici, biopatici, biocerebropatici.",
+                    "Anormali, normali, tardivi.",
+                    "Affettivi, intellettuali, misti."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 33, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "2. Sante de Sanctis e l’Educazione dei deficienti",
+                question: "Quale strumento De Sanctis riteneva essere il più adatto per il maestro (anziché i test mentali o la scala Binet e Simon) per l'accertamento degli anormali “veri” a scuola, specialmente nei casi meno complessi?",
+                options: [
+                    "L'analisi quantitativa.",
+                    "Il colloquio didattico-clinico basato su 'reattivi mentali'.",
+                    "La diagnosi funzionale.",
+                    "I mezzi di addestramento (dressage)."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 34, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "3. Giuseppe Ferruccio Montesano: l’azione educativa del maestro",
+                question: "Quale iniziativa avviò Montesano nel 1907 all'interno della Scuola Magistrale Ortofrenica, con lo scopo di far rientrare gli alunni “tardivi” nelle classi comuni dopo breve tempo?",
+                options: [
+                    "I corsi di addestramento e qualificazione professionale.",
+                    "La prima classe differenziale.",
+                    "L'Istituto medico pedagogico.",
+                    "La Lega nazionale per la protezione dei fanciulli deficienti."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 35, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "3. Giuseppe Ferruccio Montesano: l’azione educativa del maestro",
+                question: "Secondo Montesano, in che modo si svolgeva l'accertamento diagnostico (non basato su test quantitativi) per definire l'intervento opportuno per gli allievi?",
+                options: [
+                    "Mediante esami medici rigorosi.",
+                    "Attraverso un colloquio clinico individuale condotto dal maestro e supportato dai contenuti della didattica (dialogo, riconoscimento oggetti, imitazione).",
+                    "Mediante l'osservazione esclusiva dei deficit motori.",
+                    "Tramite il principio della vicarianza."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 36, chapter: "Capitolo 4: La disabilità intellettiva nel contesto scientifico e culturale italiano", section: "3. Giuseppe Ferruccio Montesano: l’azione educativa del maestro",
+                question: "Quale strategia doveva adottare il maestro, secondo Montesano, per motivare i bambini deficienti che mancavano di interesse spontaneo verso gli atti indicati?",
+                options: [
+                    "Non cadere nel verbalismo.",
+                    "Concentrarsi solo sui legami associativi cerebrali complessi.",
+                    "Dare all'atto un valore artificiale, rendendolo indispensabile per soddisfare una tendenza che il bambino già possiede (ad esempio, l'istinto della fame).",
+                    "Utilizzare esclusivamente lezioni collettive."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 37, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "1. Opportunità scientifico-culturali e impegno politico-sociale negli anni della formazione",
+                question: "In quale anno Maria Montessori si laureò in Medicina presso l'Università di Roma?",
+                options: [
+                    "1884.",
+                    "1892.",
+                    "1896.",
+                    "1907."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 38, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "1. Opportunità scientifico-culturali e impegno politico-sociale negli anni della formazione",
+                question: "Qual è il titolo della versione rivista dell'opera principale di Montessori (Il metodo della pedagogia scientifica del 1909) pubblicata nel 1948?",
+                options: [
+                    "Educazione dei deficienti.",
+                    "Neuropsichiatria infantile.",
+                    "La scoperta del bambino.",
+                    "Contributo clinico allo studio delle allucinazioni."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 39, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "1. Opportunità scientifico-culturali e impegno politico-sociale negli anni della formazione",
+                question: "Secondo Montessori, su quale principio deve essere ispirata l'educazione affinché possa condurre alla rigenerazione umana?",
+                options: [
+                    "Il principio di autorità.",
+                    "Il principio di selezione naturale.",
+                    "Il principio di libertà.",
+                    "Il principio di dipendenza."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 40, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "2. Il deficit mentale e l’infanzia: una questione pedagogica",
+                question: "Quale intenzione aveva Montessori quando partecipò al convegno pedagogico nazionale del 1899 a Torino?",
+                options: [
+                    "Chiedere l'istituzione di asili nido (créches).",
+                    "Ottenere l'appoggio dei medici per la scienza educativa.",
+                    "Trovare l'appoggio dei pedagogisti per la realizzazione di un programma educativo governato dalle conoscenze della scienza medica.",
+                    "Fondare la Lega nazionale per la protezione dei fanciulli deficienti."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 41, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "2. Il deficit mentale e l’infanzia: una questione pedagogica",
+                question: "Quale incarico ricevette Montessori nel 1899 dal Ministro della Pubblica Istruzione Baccelli, a seguito del convegno di Torino?",
+                options: [
+                    "L'apertura della prima Casa dei bambini.",
+                    "Lo svolgimento di un corso di lezioni sulla 'pedagogia emendatrice' nelle tre Scuole Normali di Roma.",
+                    "La direzione dell'Istituto dei Sordomuti.",
+                    "L'istituzione degli organi collegiali."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 42, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "2. Il deficit mentale e l’infanzia: una questione pedagogica",
+                question: "Quale scoperta fece Montessori lavorando alla Scuola Magistrale Ortofrenica?",
+                options: [
+                    "Che l'educazione pubblica era più efficiente di quella speciale.",
+                    "Che i metodi utilizzati per insegnare agli idioti contenevano principi più razionali di quelli in uso nella scuola pubblica.",
+                    "Che la sua proposta metodologica doveva essere applicata solo ai bambini con deficit mentale.",
+                    "Che il deficit mentale era solo una questione medica."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 43, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "3. L’educazione come libertà",
+                question: "Chi, tra gli autori francesi, riteneva Montessori avesse portato a compimento un vero sistema educativo per i fanciulli deficienti?",
+                options: [
+                    "Jean Marc Itard.",
+                    "Philippe Pinel.",
+                    "Edouard Séguin.",
+                    "Rousseau."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 44, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "3. L’educazione come libertà",
+                question: "Quale elemento del metodo Séguin riprese Montessori, arricchendolo con un ambiente a misura di bambino e assegnando ad esso un valore auto-correttivo?",
+                options: [
+                    "Il metodo della scrittura complesso.",
+                    "La lezione dei tre tempi.",
+                    "L'educazione solo per i sordomuti.",
+                    "La centralità dell'intervento medico."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 45, chapter: "Capitolo 5: Dalla medicina alla pedagogia: Maria Montessori", section: "3. L’educazione come libertà",
+                question: "Qual è il grande merito attribuito a Montessori in relazione alle persone con disabilità mentale?",
+                options: [
+                    "Aver limitato il loro sviluppo.",
+                    "Aver liberato le persone interessate da disabilità mentale dalla cappa assistenziale.",
+                    "Aver promosso esclusivamente la vigilanza attiva delle maestre.",
+                    "Aver dimostrato che solo il deficit mentale è recuperabile."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 46, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "1. Aperture e contraddizioni: dalla riforma Gentile alla Costituzione",
+                question: "Quale riforma del 1923, pur segnando l'avvio della scolarizzazione, prevedeva che un maestro potesse proporre l'allontanamento definitivo dell'alunno con difficoltà?",
+                options: [
+                    "La Legge n. 517 del 1977.",
+                    "La Riforma Gentile.",
+                    "La Costituzione del 1948.",
+                    "Il Regio Decreto del 1928."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 47, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "1. Aperture e contraddizioni: dalla riforma Gentile alla Costituzione",
+                question: "Quale problema si presentò nelle classi differenziali, sorte inizialmente in via sperimentale per alunni con lievi deficit psichici da reindirizzare alle classi normali?",
+                options: [
+                    "Vennero immediatamente eliminate.",
+                    "Accoglievano solo alunni con disabilità organica grave.",
+                    "In realtà si diffusero in modo eterogeneo e vi si trovarono alunni con profili estremamente differenti, dalla deprivazione socio-culturale ai deficit gravi.",
+                    "Vennero finanziate esclusivamente dallo Stato."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 48, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "1. Aperture e contraddizioni: dalla riforma Gentile alla Costituzione",
+                question: "Nonostante la promulgazione della Costituzione nel 1948 e l'affermazione della pari dignità sociale (Art. 3), cosa faticò a trovare realizzazione negli anni successivi per quanto riguarda i disabili?",
+                options: [
+                    "L'istituzione della Scuola Media unica (1962).",
+                    "L'impegno per la qualificazione dell'insegnamento e della formazione delle persone disabili fino alla metà degli anni '70.",
+                    "L'istituzione dei servizi medico-psico-pedagogici (1961).",
+                    "La rimozione degli ostacoli di ordine economico."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 49, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "2. Una stagione di cambiamenti: spinte emancipatrici e mutamenti politico-sociali",
+                question: "Quale legge abolì ogni percorso parallelo nell'istruzione delle persone disabili e sancì il loro inserimento nelle classi comuni, segnando un punto di non ritorno nella cultura mondiale dell'inclusione?",
+                options: [
+                    "La Legge n. 118 del 1971.",
+                    "La Legge n. 517 del 1977.",
+                    "La Legge n. 477 del 1973.",
+                    "La Legge n. 820 del 1971."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 50, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "2. Una stagione di cambiamenti: spinte emancipatrici e mutamenti politico-sociali",
+                question: "A partire dagli anni '50, quale elemento ha assunto un ruolo dirompente e crescente nella denuncia della condizione di isolamento e nella rivendicazione dei diritti delle persone con disabilità?",
+                options: [
+                    "La sola istituzione della scuola materna statale.",
+                    "I movimenti associazionistici delle persone con disabilità e delle loro famiglie.",
+                    "I proclami di partecipazione della classe politica.",
+                    "La Commissione parlamentare di indagine (1963)."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 51, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "2. Una stagione di cambiamenti: spinte emancipatrici e mutamenti politico-sociali",
+                question: "Quale provvedimento normativo del 1971 stabiliva che l’obbligo scolastico dovesse svolgersi nelle classi comuni della scuola, salvo che per i soggetti “affetti da gravi insufficienze fisiche o psichiche”?",
+                options: [
+                    "La Legge n. 517 del 1977.",
+                    "La Legge n. 104 del 1992.",
+                    "La Legge n. 118 del 30 marzo 1971.",
+                    "La L. n. 820 del 1971."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 52, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "3. Dall’inserimento all’inclusione: slanci, trame e nodi",
+                question: "Quale documento del 1975, pur non avendo valenza legale, costituì un punto di riferimento significativo per la legislazione successiva, auspicando l'inserimento nelle classi normali (non più di 15-20 alunni) e percorsi didattici individualizzati e unitariamente programmati?",
+                options: [
+                    "La L. n. 517 del 1977.",
+                    "La Circolare Ministeriale n. 227 del 1975.",
+                    "La Relazione finale della Commissione Falcucci.",
+                    "I Programmi ministeriali per la scuola elementare del 1985."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 53, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "3. Dall’inserimento all’inclusione: slanci, trame e nodi",
+                question: "Quali furono alcuni dei nuovi aspetti introdotti dalla Legge n. 517 del 1977, che modificarono l'impianto organizzativo e metodologico-didattico della scuola?",
+                options: [
+                    "L'abolizione della programmazione.",
+                    "L'abolizione degli esami di riparazione, l'introduzione di un nuovo sistema di valutazione (scheda), e la centralità della programmazione.",
+                    "La creazione di classi aperte solo per i disabili.",
+                    "L'esclusione degli alunni con deficit grave."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 54, chapter: "Capitolo 6: Istruzione e educazione: un itinerario lungo e complesso", section: "3. Dall’inserimento all’inclusione: slanci, trame e nodi",
+                question: "Quale visione del docente specializzato cominciò a maturare all'inizio degli anni '90, superando l'idea di 'solista tecnico del deficit e della riabilitazione didattica'?",
+                options: [
+                    "Una figura con un ruolo non importante nel quadro generale.",
+                    "Una figura di sistema, ossia un attivatore e modulatore delle risorse individuali e collettive, in un quadro più ampio della sola comunità scolastica.",
+                    "Una figura che opera esclusivamente in aule di sostegno separate.",
+                    "Una figura che si occupa solo della documentazione."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 55, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "1. Le fonti internazionali del riconoscimento della disabilità",
+                question: "In quale anno fu proclamata la Dichiarazione dei diritti delle persone con ritardo mentale, richiamando la Dichiarazione dei diritti del fanciullo del 1959?",
+                options: [
+                    "1948.",
+                    "1971.",
+                    "1975.",
+                    "1993."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 56, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "1. Le fonti internazionali del riconoscimento della disabilità",
+                question: "Dove prese vita l'Independent Living Movement, rivendicando l'accessibilità e il diritto di scegliere e autodeterminarsi delle persone con disabilità?",
+                options: [
+                    "Presso l'Università di Berkeley in California.",
+                    "A Lussemburgo (HELIOS II).",
+                    "A New York (Assemblea ONU).",
+                    "In Italia, con l'inizio dei processi di integrazione."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 57, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "1. Le fonti internazionali del riconoscimento della disabilità",
+                question: "Nonostante l'appello a integrare l'educazione dei disabili nel sistema di insegnamento, in che modo le Regole Standard per le pari Opportunità delle Persone Disabili (1993) giustificavano la presenza di strutture separate?",
+                options: [
+                    "Non contenevano alcun riferimento all'istruzione.",
+                    "Giustificavano pienamente la presenza sia delle classi speciali sia degli istituti, in particolare in relazione all'educazione dei sordi e dei ciechi.",
+                    "Sancivano l'obbligo di integrazione totale in classi normali.",
+                    "Riconoscevano solo l'istruzione in contesti terapeutici."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 58, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "2. La Dichiarazione di Salamanca e la Carta di Lussemburgo",
+                question: "Quale principio fondamentale è al centro della Dichiarazione di Salamanca (1994)?",
+                options: [
+                    "L'esclusione dei bambini con bisogni educativi speciali.",
+                    "Il principio dell'Education for all, riconoscendo l'urgenza di istruire gli alunni con bisogni educativi speciali all'interno dei comuni sistemi educativi.",
+                    "La necessità di concentrarsi solo sull'educazione degli adulti.",
+                    "La negazione del ruolo di ogni bambino all'educazione."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 59, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "2. La Dichiarazione di Salamanca e la Carta di Lussemburgo",
+                question: "Cosa chiede la Dichiarazione di Salamanca agli Stati in merito alla formazione degli insegnanti?",
+                options: [
+                    "Di sviluppare l'educazione speciale come sistema separato.",
+                    "Di orientarsi alla selezione e alla categorizzazione.",
+                    "Di far sì che la formazione degli insegnanti sia capace di rispondere alle esigenze educative speciali nelle scuole normali.",
+                    "Di limitare il coinvolgimento dei familiari nell'assunzione delle decisioni."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 60, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "2. La Dichiarazione di Salamanca e la Carta di Lussemburgo",
+                question: "Qual era uno degli obiettivi principali del programma europeo HELIOS II (1993), terminato con la Carta di Lussemburgo?",
+                options: [
+                    "Il riadattamento professionale e l'integrazione nel sistema educativo delle persone disabili.",
+                    "La definizione di standard medici e diagnostici.",
+                    "La promozione di pregiudizi medici.",
+                    "La chiusura di tutti i centri di servizio specializzati."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 61, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "3. La Convenzione sui diritti delle persone con disabilità",
+                question: "In quale anno è stata adottata la Convenzione sui diritti delle persone con disabilità dall’ONU e in quale anno è stata ratificata dall'Italia (Legge n. 18)?",
+                options: [
+                    "Adottata nel 1971; Ratificata nel 1977.",
+                    "Adottata nel 1975; Ratificata nel 1987.",
+                    "Adottata nel 2006; Ratificata nel 2009.",
+                    "Adottata nel 1994; Ratificata nel 1996."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 62, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "3. La Convenzione sui diritti delle persone con disabilità",
+                question: "Dal punto di vista culturale e giuridico, quale approccio innova la Convenzione ONU rispetto al passato?",
+                options: [
+                    "Riconosce la necessità di superare ogni concezione medicalizzante e assistenziale della disabilità.",
+                    "Limita gli obblighi di non discriminazione agli Stati ricchi.",
+                    "Mantiene il focus sul deficit individuale.",
+                    "Incentiva l'uso di stereotipi e pregiudizi."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 63, chapter: "Capitolo 7: Dalla dichiarazione dei diritti delle persone con disabilità mentale alla Convenzione sui diritti delle persone con disabilità", section: "3. La Convenzione sui diritti delle persone con disabilità",
+                question: "Cosa deve essere garantito, secondo l'Articolo 24 della Convenzione, in merito all'istruzione delle persone con disabilità?",
+                options: [
+                    "Che l'istruzione primaria e secondaria avvenga solo in istituti specializzati.",
+                    "Un sistema di istruzione inclusivo a tutti i livelli e un apprendimento continuo lungo tutto l'arco della vita.",
+                    "Che le persone con disabilità siano escluse dal sistema di istruzione generale in ragione della loro disabilità.",
+                    "Il sostegno personalizzato solo se si esce dal sistema educativo generale."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 64, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "1. Funzionamento e sviluppo umano nelle classificazioni internazionali",
+                question: "Quale classificazione internazionale del 1980 introduce le tre componenti di menomazione, disabilità e handicap, delineate secondo un modello casuale di tipo unidirezionale (Disease → Impairment → Disability → Handicap)?",
+                options: [
+                    "ICF.",
+                    "PPH.",
+                    "ICIDH.",
+                    "WHO (OMS)."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 65, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "1. Funzionamento e sviluppo umano nelle classificazioni internazionali",
+                question: "Quale classificazione ha sostituito la parola handicap con il termine partecipazione e la parola disabilità con attività, orientando lo sguardo a ricercare le potenzialità del soggetto?",
+                options: [
+                    "ICIDH.",
+                    "ICF (International Classification Of Functioning, Disability and Health).",
+                    "PPH/DCP.",
+                    "La classificazione UNESCO del 1974."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 66, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "1. Funzionamento e sviluppo umano nelle classificazioni internazionali",
+                question: "In quale classificazione, basata sullo Human Development Model, la disabilità è spiegata come interazione tra fattori personali (intrinseci) e fattori ambientali (estrinseci), ponendo un legame stretto tra la condizione e le contingenze socio-politiche?",
+                options: [
+                    "ICIDH.",
+                    "ICF.",
+                    "Processus de Production du Handicap (PPH).",
+                    "La Dichiarazione di Salamanca."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 67, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "2. Interpretazioni politico-sociali della disabilità",
+                question: "Qual è la principale critica mossa dai Disability Studies all'approccio medico, in relazione all'origine delle disuguaglianze sociali per le persone disabili?",
+                options: [
+                    "Si concentra troppo sul carattere biografico delle esperienze.",
+                    "Determina in maniera aprioristica le disuguaglianze sociali, basandosi sulla natura biologica della diversità.",
+                    "Rifiuta il carattere oppressivo del linguaggio medico.",
+                    "Sottolinea l'importanza dell'educazione come diritto all'emancipazione."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 68, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "2. Interpretazioni politico-sociali della disabilità",
+                question: "Secondo l'interpretazione promossa dai Disability Studies, la disabilità è considerata principalmente come:",
+                options: [
+                    "Una condizione deficitaria individuale.",
+                    "L'esito di una costruzione sociale, dovuta agli effetti di un'organizzazione sociale disattenta.",
+                    "Una limitazione ascrivibile unicamente al deficit.",
+                    "Un fenomeno neutro."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 69, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "2. Interpretazioni politico-sociali della disabilità",
+                question: "Nel Capability Approach di Amarthya Sen, cosa sono le capability?",
+                options: [
+                    "L'effettivo raggiungimento di un risultato (functioning).",
+                    "La lista universale di dieci capacità.",
+                    "Le opportunità pratiche di realizzazione alle quali gli individui dovrebbero poter fare libero riferimento.",
+                    "L'insieme dei beni disponibili per una persona."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 70, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "3. Che cosa è la disabilità? Classificazioni e modelli nella prospettiva della Pedagogia Speciale",
+                question: "Qual è il rischio, secondo la prospettiva della Pedagogia Speciale, nell'utilizzo delle sole logiche classificatorie e categoriali (come l'ICF che plastifica la salute in termini di funzionamento)?",
+                options: [
+                    "Di non considerare l'integrazione di fattori bio-psico-sociali.",
+                    "Di rimettere al centro il soggetto.",
+                    "Di risultare spersonalizzante e inadeguato a intercettare la complessità delle dinamiche che vitalizzano l'essere umano.",
+                    "Di negare la vulnerabilità del singolo."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 71, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "3. Che cosa è la disabilità? Classificazioni e modelli nella prospettiva della Pedagogia Speciale",
+                question: "Secondo la Pedagogia Speciale, cosa diventa prioritario interrogarsi per una comprensione autentica della disabilità, prima di identificare i fattori individuali e ambientali?",
+                options: [
+                    "Cosa significa essere un individuo umano che realizza la propria esperienza esistenziale in tale situazione.",
+                    "Stabilire standard di equità universali.",
+                    "Misurare la condizione in termini di sviluppo atteso.",
+                    "Definire la disabilità in termini di deviazione fisiologica."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 72, chapter: "Capitolo 8: Il dibattito internazionale: modelli concettuali e strumenti interpretativi della disabilità", section: "3. Che cosa è la disabilità? Classificazioni e modelli nella prospettiva della Pedagogia Speciale",
+                question: "Di cosa si nutre la cura educativa, nella prospettiva della Pedagogia Speciale?",
+                options: [
+                    "Di una visione neutra e oggettivante.",
+                    "Solo di conoscenze specialistiche mediche.",
+                    "Di accoglienza incondizionata, incontro, riconoscimento e valorizzazione della diversità, e orientamento verso la trasformazione emancipatrice.",
+                    "Dell'idea che la persona si riassume in ciò che mostra di sé."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 73, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "1. Diversità, disabilità, complessità: sviluppi epistemico-disciplinari",
+                question: "In che modo la disabilità, riletta storicamente, è stata un potente elemento antropologico di umanizzazione?",
+                options: [
+                    "Ha ristretto i confini dell'umano.",
+                    "Ha permesso di ritrovare i tratti originali e costitutivi dell'unicità di ogni individuo e ha allargato gli orizzonti dell'umano.",
+                    "Ha confermato le visioni ascientifiche del passato.",
+                    "Ha ridotto la necessità di dialogo con le altre scienze."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 74, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "1. Diversità, disabilità, complessità: sviluppi epistemico-disciplinari",
+                question: "Secondo la prima definizione accademica fornita da Zavalloni nel 1964, qual è l'oggetto della Pedagogia Speciale?",
+                options: [
+                    "Solo l'eventuale patologia del soggetto.",
+                    "La risposta ai bisogni là dove si trovano (Canevaro).",
+                    "Il 'disadattato', considerando le difficoltà psichiche, i ritardi e le turbe di ogni sorta di sviluppo bio-psico-sociale del fanciullo e del giovane.",
+                    "Esclusivamente i soggetti con Bisogni Educativi Speciali in età adulta (Gelati)."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 75, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "1. Diversità, disabilità, complessità: sviluppi epistemico-disciplinari",
+                question: "Secondo Canevaro, qual è il primo tema che la Pedagogia Speciale ha il dovere di affrontare, non rinunciando a dare risposte speciali in contesti ampi?",
+                options: [
+                    "La riduzione dell'handicap in contesti separati.",
+                    "La differenza che deriva dalle disabilità e dal deficit.",
+                    "La necessità di concentrarsi solo sull'educazione dei normodotati.",
+                    "Lo sviamento da una non corretta comprensione delle sofferenze (Montuschi)."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 76, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "2. Scardinamenti socio-culturali e itinerari di emancipazione",
+                question: "Cosa ha anticipato i dettami della Legge n. 517/77, dando il via alle prime esperienze di inserimento scolastico?",
+                options: [
+                    "La formazione dei dirigenti scolastici.",
+                    "L'istituzione delle classi differenziali da parte dello Stato.",
+                    "La richiesta pressante di alcuni genitori facenti parte delle sezioni AIAS di Cosenza e di Bari.",
+                    "La pubblicazione di opere scritte direttamente dalle persone con disabilità."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 77, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "2. Scardinamenti socio-culturali e itinerari di emancipazione",
+                question: "La presenza degli allievi con disabilità, pur causando disagio iniziale, spinse i docenti a quale tipo di innovazione professionale?",
+                options: [
+                    "L'uso esclusivo della didattica frontale.",
+                    "La necessità di un raccordo tra la programmazione educativa e didattica della classe e quella individualizzata.",
+                    "La completa chiusura della scuola al territorio.",
+                    "La riduzione delle competenze metodologico-didattiche."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 78, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "2. Scardinamenti socio-culturali e itinerari di emancipazione",
+                question: "Qual è il ruolo riconosciuto alle famiglie nell'ultimo ventennio, in relazione ai processi di inclusione?",
+                options: [
+                    "Sono viste solo come soggetti patologici da assistere.",
+                    "Sono interlocutori attivi nei processi di programmazione e realizzazione degli interventi, detentori di una specifica expertise.",
+                    "Hanno un ruolo irrilevante nelle politiche istituzionali.",
+                    "Sono le uniche destinatarie dei servizi."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 79, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "3. Natura interdisciplinare dell’inclusione, dialogo tra scienze e interazione tra sistemi",
+                question: "La Pedagogia Speciale è definita Scienza della complessità e della diversità finalizzata alla riduzione dell'handicap. Per supportare l'azione professionale, di cosa ha bisogno la Pedagogia Speciale?",
+                options: [
+                    "Di chiudere ogni dialogo con le altre scienze.",
+                    "Di elaborare modelli teorico-operativi complessi che producano conoscenza per tutti i protagonisti del contesto.",
+                    "Di concentrarsi solo sui vincoli esistenti.",
+                    "Di affermare la sua superiorità gerarchica."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 80, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "3. Natura interdisciplinare dell’inclusione, dialogo tra scienze e interazione tra sistemi",
+                question: "In quale ottica di approccio educativo la Pedagogia Speciale si pone, ponendo l'accento sulla 'multicasualità' della condizione e sul carattere plurale dell'identità?",
+                options: [
+                    "Monodisciplinare.",
+                    "Monomodale.",
+                    "Multidimensionale.",
+                    "Specialistica."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 81, chapter: "Capitolo 9: Pedagogia Speciale: riflessione scientifica, itinerari di emancipazione e dialogo con le altre scienze", section: "3. Natura interdisciplinare dell’inclusione, dialogo tra scienze e interazione tra sistemi",
+                question: "Qual è il ruolo della Pedagogia Speciale nel promuovere il dialogo interdisciplinare?",
+                options: [
+                    "Rischiare di perdere la sua identità.",
+                    "Denunciare ogni involutiva e semplicistica frammentazione delle problematiche e fornire un contributo orientato al costante miglioramento dei processi inclusivi.",
+                    "Accettare le tendenze individualistiche.",
+                    "Limitare l'interfacciamento ai soli campi umanistici."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 82, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "1. Le origini e i significati della Didattica Speciale",
+                question: "A quali figure storiche rimandano i primi tentativi sistematici di educazione dei soggetti interessati da deficit sensoriali, seguiti poi da quelli per deficit intellettivi?",
+                options: [
+                    "Pinel e Esquirol.",
+                    "De Sanctis e Montesano.",
+                    "Pedro Ponce de Leon, Charles de L'Epée, Louis Braille, Itard e Séguin.",
+                    "Zavalloni e Canevaro."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 83, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "1. Le origini e i significati della Didattica Speciale",
+                question: "Qual è l'intuizione fondamentale che Séguin pone alla base della riflessione sulla didattica, collegandola all'educazione dell'idiota?",
+                options: [
+                    "La didattica deve essere applicata solo agli aspetti formali.",
+                    "Non si dà metodo didattico se non all'interno di un discorso globale sull'educazione.",
+                    "Il metodo didattico deve essere separato dalle finalità generali dell'educazione.",
+                    "L'istruzione non è connessa all'integralità della persona."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 84, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "1. Le origini e i significati della Didattica Speciale",
+                question: "Quale autrice, grazie alla sua esperienza empirica, coniugò in modo magistrale il metodo didattico dei tre tempi, la specificità del materiale e l'attenzione organizzativa dell'ambiente di apprendimento, dando autorevolezza scientifica all'insegnamento speciale?",
+                options: [
+                    "Maria Montessori.",
+                    "Madame Guerin.",
+                    "Franca Falcucci.",
+                    "Sabina Alkire."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 85, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "2. Una didattica per l’inclusione",
+                question: "Qual è l'obiettivo della scuola, intesa come istituzione sociale aperta, attiva e propositiva, attraverso una didattica inclusiva di qualità?",
+                options: [
+                    "Promuovere solo i valori della reciprocità e della coappartenenza.",
+                    "Creare le condizioni per far apprendere e partecipare attivamente l'allievo con disabilità alla vita scolastica, in tensione verso l'autonomia e la realizzazione del Progetto di Vita.",
+                    "Concentrarsi solo sulla riduzione dello svantaggio socio-economico.",
+                    "Mantenere la differenza come disuguaglianza."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 86, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "2. Una didattica per l’inclusione",
+                question: "Quali tre grandi sottocategorie rientrano nell'attuale 'Area dei Bisogni Educativi Speciali' (BES) in Italia, secondo le indicazioni ministeriali?",
+                options: [
+                    "Disabilità, disturbi evolutivi specifici, e svantaggio socio-economico, linguistico, culturale.",
+                    "Solo gli alunni con DSA certificati.",
+                    "Plurideficit gravi, non vedenti e non udenti.",
+                    "Alunni con ritardo mentale e alunni con svantaggio sociale."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 87, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "2. Una didattica per l’inclusione",
+                question: "Quale caratteristica assume la didattica speciale per far fronte ai diversi bisogni educativi, in ragione delle caratteristiche di sviluppo e delle diverse modalità di apprendimento?",
+                options: [
+                    "Forma speciale solo per i docenti specialistici.",
+                    "Forma speciale per tutti e per ciascuno, attenta alla diversità dei desideri/bisogni educativi.",
+                    "Un approccio che ignora i bisogni non certificati.",
+                    "Un'azione didattica rigorosamente centrata sui contenuti dell'istruzione."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 88, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "3. Progettualità educativo-didattica e orientamento al Progetto di Vita",
+                question: "Quali sono gli strumenti privilegiati dalla normativa italiana (PEI e PDP) che fungono da fulcro per la costruzione e lo sviluppo dell'organizzazione didattica e dei processi di orientamento?",
+                options: [
+                    "Il Piano delle Attività Inclusive.",
+                    "Il Progetto di Vita e il Piano dell'Offerta Formativa.",
+                    "Il Piano Educativo Individualizzato (PEI) e il Piano Didattico Personalizzato (PDP).",
+                    "La Carta Geografica (De Sanctis)."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 89, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "3. Progettualità educativo-didattica e orientamento al Progetto di Vita",
+                question: "A quale documento, elaborato dall'unità multidisciplinare della ASL, segue temporalmente l'elaborazione del PEI?",
+                options: [
+                    "Il Piano Didattico Personalizzato.",
+                    "La Diagnosi funzionale.",
+                    "Il Progetto di Vita.",
+                    "Il Piano dell'Offerta Formativa."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 90, chapter: "Capitolo 10: Didattica Speciale e processi inclusivi", section: "3. Progettualità educativo-didattica e orientamento al Progetto di Vita",
+                question: "Qual è la natura del Progetto di Vita, in contrapposizione al PEI?",
+                options: [
+                    "È un documento progettuale cartaceo e definito a priori.",
+                    "È un percorso esistenziale di etero/auto-orientamento, una costruzione individuale che si origina fin dalla nascita e si sviluppa nutrendosi delle possibilità materiali, dei sogni e dell'autodeterminazione.",
+                    "È un piano esclusivamente riabilitativo.",
+                    "È un sistema di relazioni orizzontali che non si arresta mai."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 91, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "1. Un orizzonte pedagogico di riferimento per le professioni d’aiuto",
+                question: "Qual è l'idea che, secondo l'ICF, l'inclusione richiede alla società, per la piena partecipazione delle persone con disabilità?",
+                options: [
+                    "La disabilità è la caratteristica di un individuo.",
+                    "Che la gestione del problema richieda azioni sociali ed è responsabilità collettiva della società implementare le modifiche ambientali necessarie.",
+                    "Che il problema sia risolvibile solo con risposte terapeutiche circoscritte.",
+                    "Che si possa rinunciare alle competenze specialistiche."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 92, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "1. Un orizzonte pedagogico di riferimento per le professioni d’aiuto",
+                question: "Quale analogia è stata utilizzata (da Mura) per rappresentare la necessità di armonizzare i molteplici contributi provenienti dalle differenti figure professionali impegnate nei processi inclusivi, come se non fossero solisti?",
+                options: [
+                    "La metafora della fuga (musicale).",
+                    "L'immagine di un coro/polifonia.",
+                    "La figura del manager organizzativo.",
+                    "Il modello medicalizzante."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 93, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "1. Un orizzonte pedagogico di riferimento per le professioni d’aiuto",
+                question: "Qual è una delle principali cause (macro-fattore) della difficoltà di interoperabilità e dello stentato confronto tra gli operatori dell'aiuto?",
+                options: [
+                    "L'eccessiva condivisione di un linguaggio comune.",
+                    "La mancata acquisizione e condivisione di conoscenze pedagogiche e quadri concettuali sui temi della disabilità e dell'inclusione nei percorsi formativi.",
+                    "La focalizzazione sulla prospettiva di emancipazione.",
+                    "L'eccessivo coinvolgimento emotivo dei professionisti."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 94, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "2. Per una cultura diffusa dell’inclusione",
+                question: "Per una cultura diffusa dell'inclusione, quali politiche è necessario implementare, abbandonando le logiche ultra liberali e individualiste?",
+                options: [
+                    "Politiche umane sociali di solidarietà, sussidiarietà, prossimità, riconoscimento e coinvolgimento dei cittadini.",
+                    "Provvedimenti normativi ad hoc per ogni singola disabilità.",
+                    "La riorganizzazione degli interventi in contesti isolati.",
+                    "Politiche che rinforzano il linguaggio confuso."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 95, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "2. Per una cultura diffusa dell’inclusione",
+                question: "Cosa si può individuare (ad esempio nei percorsi universitari) per favorire la contaminazione tra le specializzazioni dei futuri professionisti sanitari, sociali ed educativi?",
+                options: [
+                    "L'esclusione della formazione in servizio.",
+                    "L'introduzione di corsi di specializzazione iper-specifici.",
+                    "Elementi di comune formazione di base sui temi della disabilità e dell'inclusione.",
+                    "Il rafforzamento della logica discriminatoria nell'Universal Design."
+                ],
+                correctAnswerIndex: 2, // 'c'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 96, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "2. Per una cultura diffusa dell’inclusione",
+                question: "Perché è importante investire nella cultura della progettazione integrata tra enti, servizi e operatori?",
+                options: [
+                    "Per aumentare le difficoltà di comunicazione.",
+                    "Per superare le difficoltà di comunicazione tra professionisti e l'interoperabilità tra i differenti sistemi organizzativi.",
+                    "Per favorire gli individualismi disciplinari.",
+                    "Per mantenere l'orientamento burocratico-amministrativo."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 97, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "3. Verso una cittadinanza autentica",
+                question: "Qual è il significato fondamentale della creazione dei presupposti materiali e culturali affinché qualsiasi persona, disabile o meno, elabori e realizzi il proprio progetto di vita?",
+                options: [
+                    "Coincide con la libertà stessa che l'educazione, la cultura e il diritto possono garantire al singolo soggetto e all'umanità nella sua globalità.",
+                    "Riguarda solo le condizioni materiali, non i sogni e le aspirazioni.",
+                    "È una condizione che muta nel tempo, ma scompare con la conquista della maturità.",
+                    "È un'azione che non interpella le responsabilità etiche e istituzionali."
+                ],
+                correctAnswerIndex: 0, // 'a'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 98, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "3. Verso una cittadinanza autentica",
+                question: "Quale funzione svolge la conoscenza delle storie di vita di coloro che sono riusciti ad eccellere (ad esempio, nello sport o nelle arti)?",
+                options: [
+                    "Isolare gli individui tra di loro.",
+                    "Fungono da stimolo motivazionale, contribuendo a rimuovere i pregiudizi e gli stereotipi.",
+                    "Segnano la differenza incolmabile con gli altri cittadini.",
+                    "Limitano l'accoglienza solo agli ambiti specifici di eccellenza."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            },
+            {
+                qNum: 99, chapter: "Capitolo 11: Inclusione e cittadinanza tra consapevolezze e sfide", section: "3. Verso una cittadinanza autentica",
+                question: "Cosa rappresenta il processo di inclusione per la Pedagogia Speciale (in conclusione)?",
+                options: [
+                    "Una realtà già pienamente realizzata.",
+                    "Il faro a cui guardare, ma al momento è una realtà in fieri (in divenire).",
+                    "L'unica possibilità di eliminare le contraddizioni tra diversità e normalità.",
+                    "L'obiettivo di stabilire le condizioni concrete di cittadinanza."
+                ],
+                correctAnswerIndex: 1, // 'b'
+                optionLabels: ['a', 'b', 'c', 'd']
+            }
+        ];
+
+        let currentChapter = "";
+        let currentSection = "";
+
+        // Funzione per mescolare un array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Funzione per inizializzare il quiz
+        function loadQuiz() {
+            const quizForm = document.getElementById('quizForm');
+            quizForm.innerHTML = ''; // Pulisce il form
+
+            quizData.forEach(item => {
+                // Aggiunge il titolo del Capitolo se è cambiato
+                if (item.chapter !== currentChapter) {
+                    currentChapter = item.chapter;
+                    const chapterDiv = document.createElement('h2');
+                    chapterDiv.className = 'chapter-title';
+                    chapterDiv.innerHTML = `📚 ${item.chapter}`;
+                    quizForm.appendChild(chapterDiv);
+                }
+                
+                // Aggiunge il titolo della Sezione se è cambiato
+                if (item.section !== currentSection) {
+                    currentSection = item.section;
+                    const sectionDiv = document.createElement('h3');
+                    sectionDiv.className = 'section-title';
+                    sectionDiv.textContent = item.section;
+                    quizForm.appendChild(sectionDiv);
+                }
+
+                const questionBox = document.createElement('div');
+                questionBox.className = 'question-box';
+                questionBox.setAttribute('data-qnum', item.qNum);
+                
+                const questionText = document.createElement('p');
+                questionText.textContent = `Q${item.qNum}. ${item.question}`;
+                questionBox.appendChild(questionText);
+
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                // Crea una copia mescolata delle opzioni per questa domanda
+                const originalOptions = item.options.map((text, index) => ({
+                    text,
+                    originalIndex: index,
+                    isCorrect: index === item.correctAnswerIndex 
+                }));
+                const shuffledOptions = shuffleArray([...originalOptions]);
+
+                shuffledOptions.forEach((option, index) => {
+                    const label = document.createElement('label');
+                    label.innerHTML = `<input type="radio" name="question${item.qNum}" value="${option.originalIndex}" required> <span>${option.text}</span>`;
+                    optionsDiv.appendChild(label);
+                });
+
+                questionBox.appendChild(optionsDiv);
+                quizForm.appendChild(questionBox);
+            });
+        }
+
+        // Funzione per inviare il quiz e mostrare i risultati
+        function submitQuiz() {
+            let score = 0;
+            const totalQuestions = quizData.length;
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = ''; // Pulisce i risultati precedenti
+
+            const questionBoxes = document.querySelectorAll('.question-box');
+            
+            questionBoxes.forEach(box => {
+                const qNum = parseInt(box.getAttribute('data-qnum'));
+                const questionData = quizData.find(q => q.qNum === qNum);
+                const selectedOption = document.querySelector(`input[name="question${qNum}"]:checked`);
+                
+                // Rimuove feedback precedenti
+                box.classList.remove('correct', 'incorrect');
+                const existingFeedback = box.querySelector('.feedback');
+                if (existingFeedback) {
+                    existingFeedback.remove();
+                }
+                
+                // Rimuove la marcatura di tutte le opzioni
+                box.querySelectorAll('.options span').forEach(span => {
+                    span.style.color = '';
+                    span.style.fontWeight = '';
+                });
+
+                if (selectedOption) {
+                    const selectedValue = parseInt(selectedOption.value);
+                    const isCorrect = selectedValue === questionData.correctAnswerIndex;
+                    
+                    let feedback = document.createElement('div');
+                    feedback.className = 'feedback';
+
+                    if (isCorrect) {
+                        score++;
+                        box.classList.add('correct');
+                        feedback.classList.add('correct');
+                        feedback.textContent = '✅ Corretto!';
+                        selectedOption.nextElementSibling.style.color = '#155724';
+                        selectedOption.nextElementSibling.style.fontWeight = 'bold';
+                    } else {
+                        box.classList.add('incorrect');
+                        feedback.classList.add('incorrect');
+                        
+                        // Trova e marca la risposta corretta
+                        box.querySelectorAll('.options input[type="radio"]').forEach(radio => {
+                            if (parseInt(radio.value) === questionData.correctAnswerIndex) {
+                                radio.nextElementSibling.style.color = '#721c24';
+                                radio.nextElementSibling.style.fontWeight = 'bold';
+                                feedback.innerHTML = `❌ Errato. La risposta corretta era: <strong>${radio.nextElementSibling.textContent}</strong>`;
+                            }
+                        });
+                        
+                        // Marca la risposta sbagliata selezionata
+                        selectedOption.nextElementSibling.style.color = '#dc3545';
+                        selectedOption.nextElementSibling.style.fontWeight = 'bold';
+                    }
+                    box.appendChild(feedback);
+                } else {
+                    // Se la domanda non ha una risposta, non aggiungere un feedback specifico, ma marcare come "non risposto"
+                    // Puoi lasciare il box senza classi corrette/incorrette
+                    box.classList.add('incorrect');
+                    let feedback = document.createElement('div');
+                    feedback.className = 'feedback incorrect';
+                    feedback.textContent = '⚠️ Non hai risposto.';
+                     // Trova e marca la risposta corretta anche se non è stata data una risposta
+                    box.querySelectorAll('.options input[type="radio"]').forEach(radio => {
+                            if (parseInt(radio.value) === questionData.correctAnswerIndex) {
+                                radio.nextElementSibling.style.color = '#721c24';
+                                radio.nextElementSibling.style.fontWeight = 'bold';
+                                feedback.innerHTML += `<br>La risposta corretta era: <strong>${radio.nextElementSibling.textContent}</strong>`;
+                            }
+                        });
+                    box.appendChild(feedback);
+                }
+            });
+
+            // Mostra il risultato finale
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = `Hai risposto correttamente a ${score} su ${totalQuestions} domande! (${Math.round((score / totalQuestions) * 100)}%)`;
+            
+            // Aggiungi un bottone per riprovare/ricaricare il quiz
+            const retryBtn = document.createElement('button');
+            retryBtn.className = 'retry-btn';
+            retryBtn.textContent = 'Riprova il Quiz';
+            retryBtn.onclick = resetQuiz;
+            resultsDiv.appendChild(retryBtn);
+
+            // Scrolla ai risultati
+            window.scrollTo(0, resultsDiv.offsetTop - 50);
+        }
+
+        // Funzione per resettare il quiz
+        function resetQuiz() {
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('quizForm').reset(); // Resetta i radio button
+            
+            // Rimuove la marcatura e i feedback
+            document.querySelectorAll('.question-box').forEach(box => {
+                box.classList.remove('correct', 'incorrect');
+                const existingFeedback = box.querySelector('.feedback');
+                if (existingFeedback) {
+                    existingFeedback.remove();
+                }
+                 box.querySelectorAll('.options span').forEach(span => {
+                    span.style.color = '';
+                    span.style.fontWeight = '';
+                });
+            });
+            loadQuiz(); // Ricarica per mescolare nuovamente le opzioni
+            window.scrollTo(0, 0); // Torna all'inizio della pagina
+        }
+
+        // Inizializza il quiz all'avvio
+        document.addEventListener('DOMContentLoaded', loadQuiz);
+    </script>
+
+</body>
+</html>
